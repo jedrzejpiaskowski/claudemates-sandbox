@@ -10,6 +10,9 @@ const {
   addTaskAndSave,
   toggleTaskAndSave,
   deleteTaskAndSave,
+  toggleTheme,
+  saveTheme,
+  loadTheme,
 } = require('../todo.js');
 
 test('formats the task count with correct singular and plural', () => {
@@ -146,4 +149,35 @@ test('adding an empty title saves nothing', () => {
   const storage = stubStorage();
   addTaskAndSave(storage, [], '  ');
   assert.strictEqual(storage.getItem('todo.tasks'), null);
+});
+
+test('toggleTheme switches between light and dark', () => {
+  assert.strictEqual(toggleTheme('light'), 'dark');
+  assert.strictEqual(toggleTheme('dark'), 'light');
+  assert.strictEqual(toggleTheme('bogus'), 'dark');
+});
+
+test('loadTheme returns light when missing or invalid, and the saved valid value', () => {
+  const storage = stubStorage();
+  assert.strictEqual(loadTheme(storage), 'light');
+  storage.setItem('todo.theme', 'purple');
+  assert.strictEqual(loadTheme(storage), 'light');
+  storage.setItem('todo.theme', 'dark');
+  assert.strictEqual(loadTheme(storage), 'dark');
+  storage.setItem('todo.theme', 'light');
+  assert.strictEqual(loadTheme(storage), 'light');
+});
+
+test('loadTheme returns light when storage throws', () => {
+  const broken = { getItem() { throw new Error('denied'); }, setItem() {} };
+  assert.strictEqual(loadTheme(broken), 'light');
+});
+
+test('saveTheme round-trips and ignores storage errors', () => {
+  const storage = stubStorage();
+  saveTheme(storage, 'dark');
+  assert.strictEqual(storage.getItem('todo.theme'), 'dark');
+  assert.strictEqual(loadTheme(storage), 'dark');
+  const broken = { getItem() { return null; }, setItem() { throw new Error('quota'); } };
+  assert.doesNotThrow(() => saveTheme(broken, 'dark'));
 });

@@ -76,6 +76,31 @@ function deleteTaskAndSave(storage, tasks, id) {
   return next;
 }
 
+var THEME_KEY = 'todo.theme';
+
+/** Returns the other theme: 'dark' becomes 'light', anything else becomes 'dark'. */
+function toggleTheme(theme) {
+  return theme === 'dark' ? 'light' : 'dark';
+}
+
+/** Saves the theme. Storage errors are ignored. */
+function saveTheme(storage, theme) {
+  try {
+    storage.setItem(THEME_KEY, theme);
+  } catch (error) {
+    /* Best effort. */
+  }
+}
+
+/** Loads the theme. Returns 'light' unless 'dark' is stored (missing, invalid or failing storage). */
+function loadTheme(storage) {
+  try {
+    return storage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+  } catch (error) {
+    return 'light';
+  }
+}
+
 /* DOM wiring: only runs in a browser. */
 function initApp() {
   let storage = null;
@@ -148,6 +173,22 @@ function initApp() {
     }
   });
 
+  const themeButton = document.getElementById('theme-toggle');
+  let theme = loadTheme(storage);
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    themeButton.textContent = theme === 'dark' ? '☀️' : '🌙';
+    themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  themeButton.addEventListener('click', function () {
+    theme = toggleTheme(theme);
+    saveTheme(storage, theme);
+    applyTheme();
+  });
+
+  applyTheme();
   render();
 }
 
@@ -162,6 +203,9 @@ if (typeof module !== 'undefined' && module.exports) {
     addTaskAndSave: addTaskAndSave,
     toggleTaskAndSave: toggleTaskAndSave,
     deleteTaskAndSave: deleteTaskAndSave,
+    toggleTheme: toggleTheme,
+    saveTheme: saveTheme,
+    loadTheme: loadTheme,
   };
 }
 
