@@ -32,9 +32,63 @@ function formatTaskCount(count) {
   return count + (count === 1 ? ' task' : ' tasks');
 }
 
+var STORAGE_KEY = 'todo.tasks';
+
+/** Saves the tasks as JSON under a single key. Storage errors (quota, private mode) are ignored. */
+function saveTasks(storage, tasks) {
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    /* Persistence is best effort; the in-memory list keeps working. */
+  }
+}
+
+/** Loads the tasks. Returns [] when nothing is stored or the stored value is invalid or not an array. */
+function loadTasks(storage) {
+  try {
+    const parsed = JSON.parse(storage.getItem(STORAGE_KEY));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+/** Like addTask, but saves the new state when it changed. Returns the new tasks. */
+function addTaskAndSave(storage, tasks, title) {
+  const next = addTask(tasks, title);
+  if (next !== tasks) {
+    saveTasks(storage, next);
+  }
+  return next;
+}
+
+/** Like toggleTask, but saves the new state. Returns the new tasks. */
+function toggleTaskAndSave(storage, tasks, id) {
+  const next = toggleTask(tasks, id);
+  saveTasks(storage, next);
+  return next;
+}
+
+/** Like deleteTask, but saves the new state. Returns the new tasks. */
+function deleteTaskAndSave(storage, tasks, id) {
+  const next = deleteTask(tasks, id);
+  saveTasks(storage, next);
+  return next;
+}
+
 /* DOM wiring: only runs in a browser. */
 function initApp() {
-  let tasks = [];
+  let storage = null;
+  try {
+    storage = window.localStorage;
+  } catch (error) {
+    storage = null;
+  }
+  const noStorage = { getItem: function () { return null; }, setItem: function () {} };
+  if (!storage) {
+    storage = noStorage;
+  }
+  let tasks = loadTasks(storage);
   const form = document.getElementById('add-form');
   const input = document.getElementById('title-input');
   const list = document.getElementById('task-list');
@@ -69,7 +123,7 @@ function initApp() {
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    const next = addTask(tasks, input.value);
+    const next = addTaskAndSave(storage, tasks, input.value);
     if (next !== tasks) {
       tasks = next;
       input.value = '';
@@ -84,11 +138,11 @@ function initApp() {
     }
     const id = Number(li.dataset.id);
     if (event.target.matches('input[type="checkbox"]')) {
-      tasks = toggleTask(tasks, id);
+      tasks = toggleTaskAndSave(storage, tasks, id);
       render();
     } else if (event.target.matches('button.delete')) {
       if (window.confirm('Delete this task?')) {
-        tasks = deleteTask(tasks, id);
+        tasks = deleteTaskAndSave(storage, tasks, id);
         render();
       }
     }
@@ -103,6 +157,11 @@ if (typeof module !== 'undefined' && module.exports) {
     toggleTask: toggleTask,
     deleteTask: deleteTask,
     formatTaskCount: formatTaskCount,
+    saveTasks: saveTasks,
+    loadTasks: loadTasks,
+    addTaskAndSave: addTaskAndSave,
+    toggleTaskAndSave: toggleTaskAndSave,
+    deleteTaskAndSave: deleteTaskAndSave,
   };
 }
 
