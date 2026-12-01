@@ -230,3 +230,13 @@ docs/ai-team/       documentation
 install.sh          installer / updater
 tests/              tests for the scripts (bash tests/run.sh)
 ```
+
+---
+
+## Todo app
+
+A plain HTML/CSS/JavaScript todo app (no framework, no build step).
+
+- **Open it:** open `index.html` in a browser (double-click it, or run `xdg-open index.html`).
+- **Run the tests:** `node --test` (requires Node.js 18 or newer; finds `tests/todo.test.js` automatically).
+  On Node 18–20 `node --test tests/` works too; Node 22+ no longer accepts a bare directory argument.
