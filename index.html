@@ -5,10 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Todo</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+    /* Apply the saved theme before first paint to avoid a flash of the wrong theme. */
+    try {
+      if (window.localStorage.getItem('todo.theme') === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (error) { /* storage unavailable: stay light */ }
+  </script>
 </head>
 <body>
   <main>
-    <h1>Todo</h1>
+    <header>
+      <h1>Todo</h1>
+      <button id="theme-toggle" type="button" aria-label="Switch to dark theme">🌙</button>
+    </header>
     <form id="add-form">
       <input id="title-input" type="text" placeholder="What needs to be done?" aria-label="Task title" autocomplete="off">
       <button type="submit">Add</button>

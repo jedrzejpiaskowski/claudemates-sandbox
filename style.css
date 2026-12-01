@@ -1,7 +1,40 @@
+:root {
+  --bg: #f4f4f6;
+  --text: #1a1a1f;
+  --surface: #fff;
+  --muted: #555;
+  --done: #6b6b73;
+  --border: #888;
+}
+
+html[data-theme="dark"] {
+  --bg: #16161a;
+  --text: #ececf1;
+  --surface: #24242b;
+  --muted: #b4b4bf;
+  --done: #a0a0ab;
+  --border: #6a6a75;
+  color-scheme: dark;
+}
+
 body {
   font-family: system-ui, sans-serif;
-  background: #f4f4f6;
+  background: var(--bg);
+  color: var(--text);
   margin: 0;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#theme-toggle {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
 
 main {
@@ -19,17 +52,25 @@ main {
   flex: 1;
   padding: 0.5rem;
   font-size: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
 
 button {
   padding: 0.5rem 1rem;
   font-size: 1rem;
   cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
 
 #task-count {
   margin: 1rem 0 0;
-  color: #555;
+  color: var(--muted);
 }
 
 #task-list {
@@ -38,7 +79,7 @@ button {
 }
 
 #task-list li {
-  background: #fff;
+  background: var(--surface);
   margin-top: 0.5rem;
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
@@ -56,5 +97,5 @@ button {
 
 #task-list li.done .title {
   text-decoration: line-through;
-  color: #888;
+  color: var(--done);
 }
