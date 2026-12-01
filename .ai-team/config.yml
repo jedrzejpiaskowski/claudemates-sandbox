@@ -6,9 +6,9 @@
 
 project:
   # One or two sentences that tell the agents what this project is.
-  description: ""
+  description: "Sandbox for testing Claudemates: a simple todo web app."
   # generic | web  (web enables the preview-deployment task suggestion)
-  type: generic
+  type: web
   # Branch that agents branch off and open pull requests against.
   base_branch: main
 
@@ -24,7 +24,7 @@ backlog:
   # true  = PO proposes tasks, you approve them with /approve before any code is written
   # false = tasks go straight to the development queue
   require_approval: true
-  max_tasks_per_requirement: 10
+  max_tasks_per_requirement: 3
 
 dev:
   # How many tasks may be in progress or in review at the same time.
