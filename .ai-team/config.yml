@@ -30,6 +30,7 @@ dev:
   # How many tasks may be in progress or in review at the same time.
   max_parallel: 1
   max_turns: 80
+  model: sonnet 
 
 review:
   # true  = the Reviewer agent reviews every agent pull request before you do
@@ -40,9 +41,11 @@ review:
   auto_fix: true
   max_auto_fixes: 2
   max_turns: 40
+  model: sonnet
 
 po:
   max_turns: 40
+  model: sonnet 
 
 deploy:
   preview:

@@ -12,6 +12,7 @@ and quote values that contain `:` or `#`.
 | `commands.setup` / `build` / `test` / `lint` | `""` | Commands the Developer runs. Empty = detected; the PR suggests values |
 | `backlog.require_approval` | `true` | `false` = tasks are queued without `/approve` |
 | `backlog.max_tasks_per_requirement` | `10` | Upper limit of tasks per planning round |
+| `po.model` / `dev.model` / `review.model` | `sonnet` | Model per agent: `sonnet`, `opus`, `haiku` or a full model id. Empty = `claude.model` |
 | `dev.max_parallel` | `1` | Tasks in progress or in review at the same time |
 | `dev.max_turns` | `80` | Claude Code turn limit for the Developer |
 | `review.enabled` | `true` | `false` = no AI review, PRs go straight to you |
@@ -24,7 +25,7 @@ and quote values that contain `:` or `#`.
 | `deploy.preview.vercel_cli_version` | `latest` | npm version of the Vercel CLI |
 | `reports.language` | `English` | Language of task descriptions, questions and reports. Code is always English |
 | `ci.enabled` | `true` | `false` = local-only mode: nothing is started in GitHub Actions |
-| `claude.model` | `""` | Model for all agents. Empty = Claude Code default |
+| `claude.model` | `""` | Fallback model for agents whose own model is empty. Empty = Claude Code default for your plan |
 | `claude.cli_version` | `latest` | npm version of `@anthropic-ai/claude-code` used in CI |
 
 ## Secrets
@@ -48,6 +49,6 @@ never overwrites that file.
 ## Agent behavior
 
 - Project knowledge for all agents: `CLAUDE.md` ("Project notes").
-- Team-wide rules: `.ai-team/team-rules.md` (managed by Claudemates; overwritten by `--update`).
-- Role definitions: `.claude/agents/*.md` (managed; to customize, edit them and skip `--update`
-  for those files, or put project-specific rules in `CLAUDE.md`).
+- Team-wide rules: `.ai-team/team-rules.md` (managed by Claudemates; replaced by `update.sh`).
+- Role definitions: `.claude/agents/*.md` (managed: if you customize them, re-apply your edits after `update.sh`,
+  or put project-specific rules in `CLAUDE.md`).
