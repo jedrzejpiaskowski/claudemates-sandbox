@@ -13,14 +13,21 @@ function addTask(tasks, title) {
   return tasks.concat([{ id: id, title: trimmed, done: false }]);
 }
 
+/** Returns a label such as "0 tasks", "1 task" or "3 tasks". */
+function formatTaskCount(count) {
+  return count + (count === 1 ? ' task' : ' tasks');
+}
+
 /* DOM wiring: only runs in a browser. */
 function initApp() {
   let tasks = [];
   const form = document.getElementById('add-form');
   const input = document.getElementById('title-input');
   const list = document.getElementById('task-list');
+  const count = document.getElementById('task-count');
 
   function render() {
+    count.textContent = formatTaskCount(tasks.length);
     list.textContent = '';
     tasks.forEach(function (task) {
       const li = document.createElement('li');
@@ -43,7 +50,7 @@ function initApp() {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { addTask: addTask };
+  module.exports = { addTask: addTask, formatTaskCount: formatTaskCount };
 }
 
 if (typeof document !== 'undefined') {

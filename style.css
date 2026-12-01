@@ -27,6 +27,11 @@ button {
   cursor: pointer;
 }
 
+#task-count {
+  margin: 1rem 0 0;
+  color: #555;
+}
+
 #task-list {
   list-style: none;
   padding: 0;

@@ -1,6 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { addTask } = require('../todo.js');
+const { addTask, formatTaskCount } = require('../todo.js');
+
+test('formats the task count with correct singular and plural', () => {
+  assert.strictEqual(formatTaskCount(0), '0 tasks');
+  assert.strictEqual(formatTaskCount(1), '1 task');
+  assert.strictEqual(formatTaskCount(3), '3 tasks');
+});
 
 test('adds a task with id, title and done=false', () => {
   const result = addTask([], 'Buy milk');
