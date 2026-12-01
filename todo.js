@@ -13,6 +13,20 @@ function addTask(tasks, title) {
   return tasks.concat([{ id: id, title: trimmed, done: false }]);
 }
 
+/** Returns a new task array with the done state of the task with the given id flipped. */
+function toggleTask(tasks, id) {
+  return tasks.map(function (task) {
+    return task.id === id ? { id: task.id, title: task.title, done: !task.done } : task;
+  });
+}
+
+/** Returns a new task array without the task with the given id. Unknown ids change nothing. */
+function deleteTask(tasks, id) {
+  return tasks.filter(function (task) {
+    return task.id !== id;
+  });
+}
+
 /** Returns a label such as "0 tasks", "1 task" or "3 tasks". */
 function formatTaskCount(count) {
   return count + (count === 1 ? ' task' : ' tasks');
@@ -31,7 +45,24 @@ function initApp() {
     list.textContent = '';
     tasks.forEach(function (task) {
       const li = document.createElement('li');
-      li.textContent = task.title;
+      li.dataset.id = String(task.id);
+      if (task.done) {
+        li.className = 'done';
+      }
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = task.done;
+      checkbox.setAttribute('aria-label', 'Mark "' + task.title + '" as done');
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = task.title;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'delete';
+      remove.textContent = 'Delete';
+      li.appendChild(checkbox);
+      li.appendChild(title);
+      li.appendChild(remove);
       list.appendChild(li);
     });
   }
@@ -46,11 +77,33 @@ function initApp() {
     }
   });
 
+  list.addEventListener('click', function (event) {
+    const li = event.target.closest('li');
+    if (!li) {
+      return;
+    }
+    const id = Number(li.dataset.id);
+    if (event.target.matches('input[type="checkbox"]')) {
+      tasks = toggleTask(tasks, id);
+      render();
+    } else if (event.target.matches('button.delete')) {
+      if (window.confirm('Delete this task?')) {
+        tasks = deleteTask(tasks, id);
+        render();
+      }
+    }
+  });
+
   render();
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { addTask: addTask, formatTaskCount: formatTaskCount };
+  module.exports = {
+    addTask: addTask,
+    toggleTask: toggleTask,
+    deleteTask: deleteTask,
+    formatTaskCount: formatTaskCount,
+  };
 }
 
 if (typeof document !== 'undefined') {
