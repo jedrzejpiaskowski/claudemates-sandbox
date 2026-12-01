@@ -43,3 +43,18 @@ button {
   padding: 0.5rem 0.75rem;
   border-radius: 4px;
 }
+
+#task-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#task-list .title {
+  flex: 1;
+}
+
+#task-list li.done .title {
+  text-decoration: line-through;
+  color: #888;
+}
